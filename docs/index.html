@@ -1,76 +1,262 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RESONANT · Monitor de RMN</title>
-<meta name="description" content="RESONANT acompanha em tempo real as análises do espectrômetro de RMN da Bruker e registra cada uma no nome do operador, numa planilha do Google.">
+<title>RESONANT · Controle de turno e registro de análises de RMN</title>
+<meta name="description" content="RESONANT acompanha em tempo real as análises do espectrômetro de RMN Bruker (TopSpin e IconNMR) e registra cada uma no nome do operador, numa planilha do Google do próprio laboratório.">
+<meta property="og:title" content="RESONANT">
+<meta property="og:description" content="Controle de turno e registro automático das análises de RMN · Shift control and automatic logging of NMR analyses">
+<meta property="og:image" content="https://thgdsrbranjos.github.io/resonant-releases/images/main-recent-pt-light.png">
 <link rel="icon" href="images/logo-light.png">
-<style>
-  :root { --bg:#f6f7f9; --card:#ffffff; --text:#1b1f24; --muted:#5b6470; --accent:#0a6ebd; --line:#e3e6ea; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#16181c; --card:#1f2228; --text:#eceff3; --muted:#a3abb6; --accent:#5cb4ff; --line:#2d3139; } }
-  * { box-sizing:border-box }
-  body { margin:0; font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6 }
-  main { max-width:860px; margin:0 auto; padding:48px 20px 64px }
-  header { text-align:center; margin-bottom:36px }
-  header img { width:150px; height:auto }
-  h1 { font-size:40px; margin:8px 0 4px; letter-spacing:.5px }
-  .tagline { color:var(--muted); font-size:18px; margin:0 }
-  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:24px }
-  .btn { display:inline-block; padding:11px 22px; border-radius:8px; text-decoration:none; font-weight:600; border:1px solid var(--line); color:var(--text); background:var(--card) }
-  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent) }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px 28px; margin-bottom:16px }
-  h2 { font-size:22px; margin:0 0 12px }
-  ul { padding-left:20px; margin:0 }
-  li { margin:6px 0 }
-  .shot { width:100%; border-radius:10px; border:1px solid var(--line); margin-top:8px }
-  footer { text-align:center; color:var(--muted); font-size:14px; margin-top:32px }
-  footer a, section a { color:var(--accent) }
-  .lang { color:var(--muted); font-size:14px; text-transform:uppercase; letter-spacing:1px; margin:40px 0 12px }
-</style>
+<script>
+  // Antes de desenhar a página: idioma e tema já certos (sem piscar).
+  (function () {
+    var r = document.documentElement, l = null, t = null;
+    try { l = localStorage.getItem('resonant-lang'); t = localStorage.getItem('resonant-theme'); } catch (e) { }
+    r.lang = (l || ((navigator.language || 'pt').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en')) === 'en' ? 'en' : 'pt-BR';
+    r.setAttribute('data-theme', t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  })();
+</script>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main>
-  <header>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
-      <img src="images/logo-light.png" alt="RESONANT">
-    </picture>
-    <h1>RESONANT</h1>
-    <p class="tagline">Controle de turno e registro automático das análises de RMN</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/thgdsrbrANJOS/resonant-releases/releases/latest">Baixar a versão mais recente</a>
-      <a class="btn" href="privacidade.html">Política de Privacidade</a>
+<span hidden data-title-pt="RESONANT · Controle de turno e registro de análises de RMN" data-title-en="RESONANT · Shift control and NMR analysis logging"></span>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img data-logo src="images/logo-light.png" alt=""><span>RESONANT</span></a>
+    <nav class="nav">
+      <a href="#como-funciona"><span data-lang="pt">Como funciona</span><span data-lang="en">How it works</span></a>
+      <a href="#recursos"><span data-lang="pt">Recursos</span><span data-lang="en">Features</span></a>
+      <a href="#telas"><span data-lang="pt">Telas</span><span data-lang="en">Screens</span></a>
+      <a href="#novidades"><span data-lang="pt">Novidades</span><span data-lang="en">What's new</span></a>
+      <a href="licencas.html"><span data-lang="pt">Licenças</span><span data-lang="en">Licenses</span></a>
+    </nav>
+    <div class="top-actions">
+      <div class="seg" role="group" aria-label="Idioma / Language">
+        <button type="button" data-set-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-toggle-theme title="Tema claro / escuro · Light / dark theme" aria-label="Tema claro ou escuro · Light or dark theme">
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn primary small" data-download href="https://github.com/thgdsrbrANJOS/resonant-releases/releases/latest">
+        <span data-lang="pt">Baixar</span><span data-lang="en">Download</span>
+      </a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <section>
-    <h2>O que é</h2>
-    <p>O RESONANT é um programa para Windows que acompanha, em tempo real, as análises feitas no espectrômetro de RMN da Bruker (TopSpin e IconNMR). Cada experimento novo é vinculado ao operador que está em turno e registrado automaticamente numa planilha do Google Sheets do próprio laboratório.</p>
+<main>
+  <!-- Abertura -->
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-logo" data-logo src="images/logo-light.png" alt="RESONANT">
+      <div class="pill"><span class="dot"></span><span data-lang="pt">Versão <span data-version>2.05</span> disponível</span><span data-lang="en">Version <span data-version>2.05</span> available</span></div>
+      <h1>
+        <span data-lang="pt">Cada análise de RMN registrada, <span class="accent">no nome certo</span>.</span>
+        <span data-lang="en">Every NMR analysis logged, <span class="accent">under the right name</span>.</span>
+      </h1>
+      <p class="lead">
+        <span data-lang="pt">O RESONANT acompanha o espectrômetro Bruker em tempo real, liga cada experimento ao operador em turno e mantém a planilha do Google do laboratório sempre em dia. Sem anotação manual, sem análise esquecida.</span>
+        <span data-lang="en">RESONANT watches the Bruker spectrometer in real time, links each experiment to the operator on shift and keeps the lab's Google spreadsheet always up to date. No manual notes, no forgotten analyses.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" data-download href="https://github.com/thgdsrbrANJOS/resonant-releases/releases/latest">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zM11.5 4.3 21 3v8.5h-9.5zm0 15.4L21 21v-8.5h-9.5z"/></svg>
+          <span data-lang="pt">Baixar para Windows</span><span data-lang="en">Download for Windows</span>
+        </a>
+        <a class="btn" href="https://github.com/thgdsrbrANJOS/resonant-releases/">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.5.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+          GitHub
+        </a>
+      </div>
+      <p class="meta">
+        <span data-lang="pt">Windows 10 e 11 · Bruker TopSpin e IconNMR · Português e inglês · Tema claro e escuro</span>
+        <span data-lang="en">Windows 10 and 11 · Bruker TopSpin and IconNMR · English and Portuguese · Light and dark theme</span>
+      </p>
+      <div class="shot-frame" data-zoom>
+        <img data-shot="main-recent" src="images/main-recent-pt-light.png" alt="Tela principal do RESONANT · RESONANT main screen" width="2560" height="1440">
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>Como funciona</h2>
-    <ul>
-      <li>O operador escolhe o nome, digita a senha e inicia o turno.</li>
-      <li>O RESONANT lê os arquivos <code>acqus</code> e <code>title</code> de cada experimento: data, núcleo, pulso, solvente, instituição e solicitante.</li>
-      <li>A análise vai para o histórico local e para a planilha do laboratório. Sem internet, fica na fila até a conexão voltar.</li>
-      <li>O laboratório conecta a própria conta Google: o RESONANT cria a planilha e guarda os backups no Drive dessa conta, com acesso apenas aos arquivos que ele mesmo cria.</li>
-      <li>Painel de uso, relatórios mensais e anuais por instituição e ranking dos operadores.</li>
-    </ul>
-    <img class="shot" src="images/main-logged-pt-light.png" alt="Tela principal do RESONANT">
+  <!-- Como funciona -->
+  <section class="block alt" id="como-funciona">
+    <div class="wrap">
+      <p class="eyebrow"><span data-lang="pt">Como funciona</span><span data-lang="en">How it works</span></p>
+      <h2 class="title"><span data-lang="pt">Do espectrômetro à planilha, sozinho.</span><span data-lang="en">From the spectrometer to the spreadsheet, on its own.</span></h2>
+      <p class="sub"><span data-lang="pt">O operador só faz login no começo do turno. O resto o RESONANT faz enquanto as amostras rodam.</span><span data-lang="en">The operator just signs in at the start of the shift. RESONANT does the rest while the samples run.</span></p>
+      <div class="steps">
+        <div class="step"><div class="num">1</div>
+          <h3><span data-lang="pt">Início do turno</span><span data-lang="en">Start the shift</span></h3>
+          <p><span data-lang="pt">O operador escolhe o nome e confirma com a senha dele.</span><span data-lang="en">The operator picks their name and confirms with their password.</span></p></div>
+        <div class="step"><div class="num">2</div>
+          <h3><span data-lang="pt">Leitura do TopSpin</span><span data-lang="en">TopSpin reading</span></h3>
+          <p><span data-lang="pt">Cada experimento novo é lido na hora: data, núcleo, pulso, solvente, instituição e solicitante.</span><span data-lang="en">Each new experiment is read right away: date, nucleus, pulse program, solvent, institution and requester.</span></p></div>
+        <div class="step"><div class="num">3</div>
+          <h3><span data-lang="pt">Registro na planilha</span><span data-lang="en">Spreadsheet logging</span></h3>
+          <p><span data-lang="pt">A análise vai para o histórico e para a planilha, na aba do ano. Sem internet, ela espera na fila.</span><span data-lang="en">The analysis goes to the history and to the spreadsheet, in the year's tab. When offline, it waits in the queue.</span></p></div>
+        <div class="step"><div class="num">4</div>
+          <h3><span data-lang="pt">Nada se perde</span><span data-lang="en">Nothing is lost</span></h3>
+          <p><span data-lang="pt">Análise feita sem login vira uma pendência e é registrada no nome de um operador, com a senha dele.</span><span data-lang="en">An analysis run without a login becomes a to-do item and is registered under an operator, with their password.</span></p></div>
+      </div>
+    </div>
   </section>
 
-  <p class="lang">English</p>
-  <section>
-    <h2>What it is</h2>
-    <p>RESONANT is a Windows program that monitors the analyses run on a Bruker NMR spectrometer (TopSpin and IconNMR) in real time. Each new experiment is linked to the operator on shift and automatically logged to the laboratory's own Google Sheets spreadsheet. The lab connects its own Google account: RESONANT creates the spreadsheet and stores backups in that account's Drive, with access only to the files it creates itself.</p>
-    <p><a href="privacidade.html#english">Privacy Policy</a> · <a href="https://github.com/thgdsrbrANJOS/resonant-releases/releases/latest">Download</a></p>
+  <!-- Recursos -->
+  <section class="block" id="recursos">
+    <div class="wrap">
+      <p class="eyebrow"><span data-lang="pt">Recursos</span><span data-lang="en">Features</span></p>
+      <h2 class="title"><span data-lang="pt">Feito para a rotina de um laboratório de RMN.</span><span data-lang="en">Built for the routine of an NMR lab.</span></h2>
+      <p class="sub"><span data-lang="pt">Controle de quem usou o equipamento, quanto tempo e para quem, com tudo rastreável.</span><span data-lang="en">Track who used the instrument, for how long and for whom, with everything traceable.</span></p>
+      <div class="grid">
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg></div>
+          <h3><span data-lang="pt">Planilha nas duas vias</span><span data-lang="en">Two-way spreadsheet</span></h3>
+          <p><span data-lang="pt">Cada análise fica ligada a uma única linha. Correções reescrevem a mesma linha, e o que mudar na planilha volta para o programa.</span><span data-lang="en">Each analysis is linked to a single row. Corrections rewrite that row, and edits made in the sheet flow back to the app.</span></p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3><span data-lang="pt">Correções com senha</span><span data-lang="en">Password-confirmed fixes</span></h3>
+          <p><span data-lang="pt">Instituição, solicitante e operador são corrigidos no programa, com a senha de quem confirma. Tudo fica no registro de alterações.</span><span data-lang="en">Institution, requester and operator are fixed in the app, with the password of whoever confirms. Everything goes to the change log.</span></p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 6h3a3 3 0 0 1-3 3M7 6H4a3 3 0 0 0 3 3"/></svg></div>
+          <h3><span data-lang="pt">Ranking do mês</span><span data-lang="en">Monthly ranking</span></h3>
+          <p><span data-lang="pt">Tempo de turno de cada operador no mês, com coroas de ouro, prata e bronze.</span><span data-lang="en">Each operator's shift time in the month, with gold, silver and bronze crowns.</span></p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3><span data-lang="pt">Painel de uso</span><span data-lang="en">Usage dashboard</span></h3>
+          <p><span data-lang="pt">Análises por dia e semana, por núcleo e instituição, horários de pico e ocupação do espectrômetro.</span><span data-lang="en">Analyses per day and week, per nucleus and institution, peak hours and spectrometer occupancy.</span></p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+          <h3><span data-lang="pt">Relatórios em Excel</span><span data-lang="en">Excel reports</span></h3>
+          <p><span data-lang="pt">Mensais e anuais, separados entre a instituição interna e as externas, com tempo de máquina e valores.</span><span data-lang="en">Monthly and annual, split between the internal institution and external ones, with machine time and prices.</span></p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+          <h3><span data-lang="pt">Backup e atualização automáticos</span><span data-lang="en">Automatic backup and updates</span></h3>
+          <p><span data-lang="pt">Backup diário no Google Drive do laboratório e atualizações com assinatura digital conferida antes de instalar.</span><span data-lang="en">Daily backup in the lab's Google Drive and updates whose digital signature is checked before installing.</span></p></div>
+      </div>
+    </div>
   </section>
 
-  <footer>
-    Desenvolvido por / Developed by <b>Thiago Anjos</b> · © 2026
-  </footer>
+  <!-- Telas -->
+  <section class="block alt" id="telas">
+    <div class="wrap center">
+      <p class="eyebrow"><span data-lang="pt">Telas</span><span data-lang="en">Screens</span></p>
+      <h2 class="title"><span data-lang="pt">Com a cara do Windows 11.</span><span data-lang="en">With the look of Windows 11.</span></h2>
+      <p class="sub"><span data-lang="pt">As imagens seguem o idioma e o tema escolhidos no alto da página. Clique para ampliar.</span><span data-lang="en">The images follow the language and theme chosen at the top of the page. Click to enlarge.</span></p>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="main-recent" aria-selected="true"><span data-lang="pt">Início</span><span data-lang="en">Home</span></button>
+        <button type="button" role="tab" data-tab="main-ranking" aria-selected="false">Ranking</button>
+        <button type="button" role="tab" data-tab="main" aria-selected="false"><span data-lang="pt">Pendências</span><span data-lang="en">To-do</span></button>
+        <button type="button" role="tab" data-tab="history" aria-selected="false"><span data-lang="pt">Histórico</span><span data-lang="en">History</span></button>
+        <button type="button" role="tab" data-tab="dashboard" aria-selected="false"><span data-lang="pt">Painel de uso</span><span data-lang="en">Dashboard</span></button>
+        <button type="button" role="tab" data-tab="opchange" aria-selected="false"><span data-lang="pt">Troca de operador</span><span data-lang="en">Change operator</span></button>
+        <button type="button" role="tab" data-tab="correction" aria-selected="false"><span data-lang="pt">Correção</span><span data-lang="en">Correction</span></button>
+        <button type="button" role="tab" data-tab="audit" aria-selected="false"><span data-lang="pt">Registro de alterações</span><span data-lang="en">Change log</span></button>
+        <button type="button" role="tab" data-tab="wizard" aria-selected="false"><span data-lang="pt">Conectar com Google</span><span data-lang="en">Connect with Google</span></button>
+        <button type="button" role="tab" data-tab="titleguide" aria-selected="false"><span data-lang="pt">Guia do title</span><span data-lang="en">Title guide</span></button>
+      </div>
+      <div class="gallery-stage">
+        <div class="shot-frame" data-zoom>
+          <img id="stage-img" data-shot="main-recent" src="images/main-recent-pt-light.png" alt="RESONANT">
+        </div>
+        <div class="caption">
+          <p data-caption="main-recent"><span data-lang="pt">Tela principal com as últimas análises. Um clique abre a pasta da análise.</span><span data-lang="en">Main screen with the recent analyses. One click opens the analysis folder.</span></p>
+          <p data-caption="main-ranking" hidden><span data-lang="pt">Ranking do mês pelo tempo de turno, recomeçando todo mês.</span><span data-lang="en">Monthly ranking by shift time, restarting every month.</span></p>
+          <p data-caption="main" hidden><span data-lang="pt">Pendências: análises sem operador, títulos incompletos e envios atrasados, resolvidos ali mesmo.</span><span data-lang="en">To-do: analyses without an operator, incomplete titles and late uploads, fixed right there.</span></p>
+          <p data-caption="history" hidden><span data-lang="pt">Histórico completo, com busca, filtros, status de cada análise na planilha e exportação.</span><span data-lang="en">Full history, with search, filters, each analysis's spreadsheet status and export.</span></p>
+          <p data-caption="dashboard" hidden><span data-lang="pt">Painel de uso do espectrômetro por período.</span><span data-lang="en">Spectrometer usage dashboard by period.</span></p>
+          <p data-caption="opchange" hidden><span data-lang="pt">Troca do operador da análise: com a senha dos dois operadores ou com a senha do administrador.</span><span data-lang="en">Change the analysis operator: with both operators' passwords or with the administrator password.</span></p>
+          <p data-caption="correction" hidden><span data-lang="pt">Correção de instituição e solicitante, confirmada com a senha do operador.</span><span data-lang="en">Institution and requester correction, confirmed with the operator's password.</span></p>
+          <p data-caption="audit" hidden><span data-lang="pt">Registro de alterações: quem mudou o quê, quando, e como estava antes.</span><span data-lang="en">Change log: who changed what, when, and what it was before.</span></p>
+          <p data-caption="wizard" hidden><span data-lang="pt">Conexão com a conta Google em um clique: o RESONANT cria a planilha e guarda os backups.</span><span data-lang="en">One-click Google account connection: RESONANT creates the spreadsheet and keeps the backups.</span></p>
+          <p data-caption="titleguide" hidden><span data-lang="pt">Guia de como preencher o title no TopSpin para a instituição e o solicitante saírem certos.</span><span data-lang="en">Guide to filling in the TopSpin title so the institution and requester come out right.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Novidades -->
+  <section class="block" id="novidades">
+    <div class="wrap">
+      <p class="eyebrow"><span data-lang="pt">Novidades da versão <span data-version>2.05</span></span><span data-lang="en">What's new in version <span data-version>2.05</span></span></p>
+      <h2 class="title"><span data-lang="pt">Mais controle, menos retrabalho.</span><span data-lang="en">More control, less rework.</span></h2>
+      <p class="sub"><span data-lang="pt">Quem já tem o RESONANT recebe a atualização pelo próprio programa.</span><span data-lang="en">If you already have RESONANT, the update arrives through the program itself.</span></p>
+      <div class="news">
+        <div class="card"><h3><span data-lang="pt">Planilha</span><span data-lang="en">Spreadsheet</span></h3>
+          <ul data-lang="pt"><li>Vínculo único entre cada análise e a sua linha (coluna ID RESONANT).</li><li>Alterações feitas na planilha voltam para o histórico.</li><li>Uma aba por ano, com as linhas antigas organizadas sozinhas.</li></ul>
+          <ul data-lang="en"><li>A unique link between each analysis and its row (ID RESONANT column).</li><li>Edits made in the spreadsheet flow back to the history.</li><li>One tab per year, with old rows organized automatically.</li></ul></div>
+        <div class="card"><h3><span data-lang="pt">Correções e rastreio</span><span data-lang="en">Corrections and traceability</span></h3>
+          <ul data-lang="pt"><li>Correção de instituição e solicitante com a senha do operador.</li><li>Troca de operador com a senha dos dois ou do administrador.</li><li>Registro de alterações em Configurações.</li></ul>
+          <ul data-lang="en"><li>Institution and requester correction with the operator's password.</li><li>Operator change with both passwords or the administrator's.</li><li>Change log in Settings.</li></ul></div>
+        <div class="card"><h3><span data-lang="pt">Tela principal</span><span data-lang="en">Main screen</span></h3>
+          <ul data-lang="pt"><li>Painel lateral: Pendências, Últimas análises e Ranking.</li><li>Animações suaves e janela que não deixa nada desalinhado.</li><li>Ajuda, GitHub e Sobre com as licenças na barra de título.</li></ul>
+          <ul data-lang="en"><li>Side panel: To-do, Recent analyses and Ranking.</li><li>Smooth animations and a window that keeps everything aligned.</li><li>Help, GitHub and About with the licenses in the title bar.</li></ul></div>
+        <div class="card"><h3><span data-lang="pt">Histórico e mais</span><span data-lang="en">History and more</span></h3>
+          <ul data-lang="pt"><li>Novos status, incluindo "Pasta excluída localmente".</li><li>Data e hora formatadas e nome completo ao passar o mouse.</li><li>Desinstalação limpa opcional, sem apagar análises.</li></ul>
+          <ul data-lang="en"><li>New statuses, including "Folder deleted locally".</li><li>Formatted date and time, and full names on hover.</li><li>Optional clean uninstall that never deletes analyses.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="block alt" id="download">
+    <div class="wrap">
+      <div class="download">
+        <div>
+          <p class="eyebrow">Download</p>
+          <h2 class="title"><span data-lang="pt">Instale no computador do RMN.</span><span data-lang="en">Install it on the NMR computer.</span></h2>
+          <ul data-lang="pt">
+            <li>Windows 10 ou 11, 64 bits. Não precisa instalar o .NET.</li>
+            <li>Bruker TopSpin e/ou IconNMR no mesmo computador ou numa pasta da rede.</li>
+            <li>Conta Google do laboratório para a planilha e os backups (opcional).</li>
+            <li>Licença por computador, ativada com o ID de hardware mostrado no programa.</li>
+          </ul>
+          <ul data-lang="en">
+            <li>Windows 10 or 11, 64-bit. No need to install .NET.</li>
+            <li>Bruker TopSpin and/or IconNMR on the same computer or in a network folder.</li>
+            <li>The lab's Google account for the spreadsheet and backups (optional).</li>
+            <li>Per-computer license, activated with the hardware ID shown in the program.</li>
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="btn primary" data-download href="https://github.com/thgdsrbrANJOS/resonant-releases/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            <span data-lang="pt">Baixar o instalador</span><span data-lang="en">Download the installer</span>
+          </a>
+          <a class="btn" href="https://github.com/thgdsrbrANJOS/resonant-releases/releases"><span data-lang="pt">Todas as versões</span><span data-lang="en">All versions</span></a>
+          <p class="version"><span data-lang="pt">Versão <span data-version>2.05</span> · instalador assinado e conferido pelo próprio programa</span><span data-lang="en">Version <span data-version>2.05</span> · signed installer, verified by the program itself</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Licenças -->
+  <section class="block" id="licencas">
+    <div class="wrap">
+      <p class="eyebrow"><span data-lang="pt">Licenças</span><span data-lang="en">Licenses</span></p>
+      <h2 class="title"><span data-lang="pt">Software proprietário, com componentes abertos.</span><span data-lang="en">Proprietary software, with open components.</span></h2>
+      <p class="sub">
+        <span data-lang="pt">O RESONANT é licenciado por computador (© 2026 Thiago Anjos). Ele usa bibliotecas de código aberto sob as licenças MIT e Apache 2.0, sem modificações: WPF-UI, H.NotifyIcon, QRCoder, ClosedXML, Open XML SDK, Newtonsoft.Json, Google APIs Client Library for .NET, SixLabors.Fonts e o .NET.</span>
+        <span data-lang="en">RESONANT is licensed per computer (© 2026 Thiago Anjos). It uses open-source libraries under the MIT and Apache 2.0 licenses, unmodified: WPF-UI, H.NotifyIcon, QRCoder, ClosedXML, Open XML SDK, Newtonsoft.Json, Google APIs Client Library for .NET, SixLabors.Fonts and .NET.</span>
+      </p>
+      <div class="cta" style="justify-content:flex-start">
+        <a class="btn" href="licencas.html"><span data-lang="pt">Termos de uso e licenças de terceiros</span><span data-lang="en">Terms of use and third-party licenses</span></a>
+        <a class="btn" href="privacidade.html"><span data-lang="pt">Política de privacidade</span><span data-lang="en">Privacy policy</span></a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="site">
+  <div class="wrap">
+    <div><span data-lang="pt">Desenvolvido por</span><span data-lang="en">Developed by</span> <b>Thiago Anjos</b> · © 2026 RESONANT</div>
+    <nav>
+      <a href="privacidade.html"><span data-lang="pt">Privacidade</span><span data-lang="en">Privacy</span></a>
+      <a href="licencas.html"><span data-lang="pt">Termos e licenças</span><span data-lang="en">Terms and licenses</span></a>
+      <a href="https://github.com/thgdsrbrANJOS/resonant-releases/">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true"><img alt=""></div>
+<script src="assets/site.js"></script>
 </body>
 </html>
